@@ -17,7 +17,7 @@ import Footer from './components/Footer';
 export default function App() {
   return (
     <ThemeProvider>
-      <div className="relative min-h-screen bg-[#07090e] light:bg-slate-50 text-slate-100 light:text-slate-900 transition-colors duration-300 font-sans selection:bg-cyan-500 selection:text-slate-950 bg-grid-pattern">
+      <div className="relative min-h-screen bg-[#0b1018] light:bg-[#e4e9f0] text-slate-100 light:text-slate-800 transition-colors duration-300 font-sans selection:bg-cyan-500 selection:text-slate-950 bg-grid-pattern">
         <ParticlesBackground />
         <div className="relative z-10">
           <Navbar />

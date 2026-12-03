@@ -7,7 +7,7 @@ export default function LearningRoadmap() {
   const [activeStep, setActiveStep] = useState(learningRoadmap[0]);
 
   return (
-    <section id="learning" className="py-20 bg-slate-950/60 light:bg-slate-50/60 relative">
+    <section id="learning" className="py-20 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col items-center text-center mb-16">

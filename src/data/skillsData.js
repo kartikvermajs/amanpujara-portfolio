@@ -2,7 +2,7 @@ export const skillsCategories = [
   {
     category: "Frontend",
     iconName: "Layout",
-    accent: "text-sky-400",
+    accent: "text-sky-400 light:text-sky-700",
     description: "Building responsive, accessible, and interactive user interfaces.",
     skills: [
       {
@@ -35,7 +35,7 @@ export const skillsCategories = [
   {
     category: "Backend",
     iconName: "Server",
-    accent: "text-emerald-400",
+    accent: "text-emerald-400 light:text-emerald-700",
     description: "Developing server-side business logic and structured web APIs.",
     skills: [
       {
@@ -58,7 +58,7 @@ export const skillsCategories = [
   {
     category: "Database",
     iconName: "Database",
-    accent: "text-cyan-400",
+    accent: "text-cyan-400 light:text-cyan-700",
     description: "Modeling and querying relational and document databases.",
     skills: [
       {
@@ -81,7 +81,7 @@ export const skillsCategories = [
   {
     category: "Tools",
     iconName: "Wrench",
-    accent: "text-amber-400",
+    accent: "text-amber-400 light:text-amber-700",
     description: "Everyday development, build, and version control tooling.",
     skills: [
       {
@@ -109,7 +109,7 @@ export const skillsCategories = [
   {
     category: "Additional Experience",
     iconName: "FileCode2",
-    accent: "text-indigo-400",
+    accent: "text-indigo-400 light:text-indigo-700",
     description: "Corporate publishing and structured content quality skills from Aptara.",
     skills: [
       {
