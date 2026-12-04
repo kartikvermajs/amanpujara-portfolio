@@ -1,200 +1,125 @@
-import React, { useState, useEffect } from 'react';
-import { useTheme } from '../context/ThemeContext';
-import { Sun, Moon, Menu, X, Code } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './Icons';
-import { personalData } from '../data/personalData';
+import React, { useState, useEffect, useRef } from 'react';
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { Home, User, Briefcase, Code, Mail } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
-const navLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Education', href: '#education' },
-  { name: 'Contact', href: '#contact' }
+const cn = (...inputs) => twMerge(clsx(inputs));
+
+const navItems = [
+  { name: 'Home', href: '#home', icon: Home },
+  { name: 'About', href: '#about', icon: User },
+  { name: 'Projects', href: '#projects', icon: Briefcase },
+  { name: 'Skills', href: '#skills', icon: Code },
+  { name: 'Contact', href: '#contact', icon: Mail },
 ];
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [showMobileNav, setShowMobileNav] = useState(true);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      requestAnimationFrame(() => {
+        const scrollY = window.scrollY;
+        setIsScrolled(scrollY > 20);
 
-      const sections = navLinks.map((link) => link.href.substring(1));
-      const scrollPosition = window.scrollY + 120;
+        if (scrollY > lastScrollY.current) {
+          setShowMobileNav(true);
+        } else {
+          setShowMobileNav(false);
+        }
 
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const top = element.offsetTop;
-          const height = element.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(sectionId);
+        lastScrollY.current = scrollY;
+
+        const sections = navItems.map((item) => item.href.slice(1));
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const section = document.getElementById(sections[i]);
+          if (!section) continue;
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= 120) {
+            setActiveSection(sections[i]);
             break;
           }
         }
-      }
+      });
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (e, href) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    const targetId = href.substring(1);
-    const targetElement = document.getElementById(targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'glass-nav bg-[#0b1018]/85 light:bg-[#e4e9f0]/88 border-b border-slate-800/60 light:border-white/50 shadow-lg shadow-black/25 light:shadow-[0_6px_20px_rgba(163,177,198,0.32)]'
-          : 'bg-transparent py-2'
-      }`}
+      className={cn(
+        'fixed z-50 w-full transition-all duration-300',
+        'md:top-0 md:bottom-auto',
+        'bottom-0 md:translate-y-0',
+        showMobileNav ? 'translate-y-0' : 'translate-y-full',
+        isScrolled ? 'bg-background/80 backdrop-blur-lg' : 'bg-transparent md:bg-transparent'
+      )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Logo */}
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, '#home')}
-            className="flex items-center gap-2.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 p-0.5 neu-btn group-hover:scale-105 transition-transform duration-300">
-              <div className="w-full h-full bg-[#0b1018] light:bg-[#e8edf3] rounded-[10px] flex items-center justify-center">
-                <Code className="w-5 h-5 text-cyan-400 light:text-cyan-700" />
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-base sm:text-lg tracking-tight text-slate-100 light:text-slate-800 flex items-center gap-1.5">
-                {personalData.name}
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              </span>
-              <span className="text-[11px] text-slate-400 light:text-slate-600 font-mono">
-                Full Stack Aspirant
-              </span>
-            </div>
-          </a>
+      <nav className="max-w-7xl mx-auto px-4">
+        {/* DESKTOP */}
+        <div className="hidden md:flex h-16 items-center w-full">
+          <div className="flex items-center gap-4">
+            <a href="#home" className="text-lg lg:text-xl font-extrabold tracking-tight text-foreground">
+              Aman<span className="text-accent"> . </span>dev
+            </a>
+            <ThemeToggle />
+          </div>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-1 neu-inset bg-[#090d14]/85 light:bg-[#dce2ea]/90 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-slate-800/60 light:border-white/55"
-          >
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
+          <div className="ml-auto flex gap-4">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.href.slice(1);
               return (
                 <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setActiveSection(item.href.slice(1))}
+                  className={cn(
+                    'flex items-center gap-2 px-4 py-2 rounded-xl transition-all',
                     isActive
-                      ? 'bg-cyan-500 text-slate-950 font-semibold neu-cta'
-                      : 'text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700 hover:bg-slate-800/40 light:hover:bg-[#e8edf3]/80'
-                  }`}
+                      ? 'text-accent bg-card shadow-inset-small'
+                      : 'text-muted hover:bg-card'
+                  )}
                 >
-                  {link.name}
+                  <Icon className="h-4 w-4" />
+                  {item.name}
                 </a>
               );
             })}
-          </nav>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle dark/light theme"
-              className="p-2.5 rounded-xl neu-btn bg-[#111824]/90 light:bg-[#e8edf3] border border-slate-800/60 light:border-white/65 text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700 hover:border-cyan-500/40"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
-
-            <a
-              href={personalData.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              className="hidden sm:flex p-2.5 rounded-xl neu-btn bg-[#111824]/90 light:bg-[#e8edf3] border border-slate-800/60 light:border-white/65 text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700 hover:border-cyan-500/40"
-            >
-              <GithubIcon className="w-4 h-4" />
-            </a>
-
-            <a
-              href={personalData.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              className="hidden sm:flex p-2.5 rounded-xl neu-btn bg-[#111824]/90 light:bg-[#e8edf3] border border-slate-800/60 light:border-white/65 text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700 hover:border-cyan-500/40"
-            >
-              <LinkedinIcon className="w-4 h-4" />
-            </a>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-              className="lg:hidden p-2.5 rounded-xl neu-btn bg-[#111824]/90 light:bg-[#e8edf3] border border-slate-800/60 light:border-white/65 text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden glass-nav bg-[#0b1018]/95 light:bg-[#e4e9f0]/95 border-b border-slate-800/70 light:border-white/60 px-4 py-4 space-y-2">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-cyan-500 text-slate-950 font-semibold neu-cta'
-                    : 'text-slate-300 light:text-slate-700 hover:bg-slate-800/50 light:hover:bg-[#dce2ea]'
-                }`}
-              >
-                {link.name}
-              </a>
-            );
-          })}
-          <div className="flex items-center gap-3 pt-2 border-t border-slate-800/80 light:border-slate-300/60">
-            <a
-              href={personalData.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3 py-2 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] border border-slate-800/60 light:border-white/60 text-xs font-medium text-slate-300 light:text-slate-700"
-            >
-              <GithubIcon className="w-4 h-4 text-cyan-400 light:text-cyan-700" /> GitHub
-            </a>
-            <a
-              href={personalData.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3 py-2 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] border border-slate-800/60 light:border-white/60 text-xs font-medium text-slate-300 light:text-slate-700"
-            >
-              <LinkedinIcon className="w-4 h-4 text-cyan-400 light:text-cyan-700" /> LinkedIn
-            </a>
+        {/* MOBILE */}
+        <div className="md:hidden px-3 pb-3">
+          <div className="flex h-16 items-center justify-between px-3 rounded-2xl bg-card/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] border border-border/30">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.href.slice(1);
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setActiveSection(item.href.slice(1))}
+                  className={cn(
+                    'flex flex-col items-center justify-center text-[10px] px-2 py-1 rounded-xl transition-all',
+                    isActive ? 'text-accent shadow-extruded-small' : 'text-muted'
+                  )}
+                >
+                  <Icon className="h-5 w-5 mb-0.5" />
+                  {item.name}
+                </a>
+              );
+            })}
           </div>
         </div>
-      )}
+      </nav>
     </header>
   );
 }

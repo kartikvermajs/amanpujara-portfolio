@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, MapPin, CheckCircle2, Copy, ExternalLink, Send } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './Icons';
+import { Send, CheckCircle } from 'lucide-react';
+import { buttonClassName } from './Button';
 import { personalData } from '../data/personalData';
 
 export default function Contact() {
-  const [copiedEmail, setCopiedEmail] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personalData.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
-  };
+  const [status, setStatus] = useState('idle');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,216 +20,105 @@ export default function Contact() {
       `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`
     );
     window.location.href = `mailto:${personalData.email}?subject=${subject}&body=${body}`;
-    setSubmitted(true);
+    setStatus('success');
     setFormData({ name: '', email: '', message: '' });
-    setTimeout(() => setSubmitted(false), 4000);
+    setTimeout(() => setStatus('idle'), 5000);
   };
 
   return (
-    <section id="contact" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full neu-inset bg-[#090d14]/75 light:bg-[#d7dee8] border border-cyan-500/20 light:border-white/55 text-cyan-400 light:text-cyan-700 text-xs font-mono uppercase tracking-wider mb-3">
+    <section id="contact" className="py-24 md:py-32">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7 }}
+          className="text-center mb-16 md:mb-20"
+        >
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 md:mb-6">
             Get In Touch
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-100 light:text-slate-800 tracking-tight">
-            Contact &amp; <span className="gradient-text">Connect</span>
           </h2>
-          <p className="text-sm sm:text-base text-slate-400 light:text-slate-600 mt-2 max-w-xl">
-            Based in Greater Noida and open to Full Stack, Java, and Software Engineering Trainee opportunities.
+          <div className="w-16 h-1 bg-accent mx-auto rounded-full mb-8" />
+          <p className="text-lg md:text-xl text-muted">
+            Based in Greater Noida and open to Full Stack, Java, and Software Engineering Trainee roles. Leave a message below.
           </p>
-          <div className="w-16 h-1 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full mt-4" />
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Column: Direct Contact Cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-7 glass-card p-6 sm:p-8 rounded-3xl space-y-4"
-          >
-            <h3 className="text-xl font-bold text-slate-100 light:text-slate-800 mb-2">
-              Direct Contact Information
-            </h3>
+        <div className="bg-card shadow-extruded border-none rounded-[32px] p-6 md:p-12 relative overflow-hidden">
+          {status === 'success' && (
+            <div className="absolute inset-0 bg-card/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-[32px]">
+              <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
+              <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
+              <p className="text-muted text-center max-w-sm">
+                Thanks for reaching out. Your email client is opening to send your message to {personalData.email}.
+              </p>
+            </div>
+          )}
 
-            {/* Email Card */}
-            <div className="flex items-center justify-between gap-3 p-4 rounded-2xl neu-inset bg-[#090d14]/75 light:bg-[#dce2ea]/85 border border-slate-800/60 light:border-white/55 hover:border-cyan-500/40 transition-colors">
-              <a
-                href={`mailto:${personalData.email}`}
-                className="flex items-center gap-3.5 min-w-0 flex-1 group"
-              >
-                <div className="p-2.5 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] text-cyan-400 light:text-cyan-700 shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-400 light:text-slate-500 font-mono">Email Address</div>
-                  <div className="text-sm sm:text-base font-semibold text-slate-100 light:text-slate-800 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-colors truncate">
-                    {personalData.email}
-                  </div>
-                </div>
-              </a>
+          <form onSubmit={handleSubmit} className="space-y-6 relative z-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label htmlFor="name" className="text-sm font-medium text-foreground mb-2 ml-2 block">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  minLength={2}
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="John Doe"
+                  className="w-full px-5 py-4 bg-card shadow-inset border-none rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background focus:shadow-inset-deep transition-all duration-300 placeholder:text-muted/60"
+                />
+              </div>
 
-              <button
-                onClick={handleCopyEmail}
-                className="p-2.5 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] border border-slate-800/60 light:border-white/60 text-slate-300 light:text-slate-700 hover:text-cyan-400 light:hover:text-cyan-700 shrink-0"
-                title="Copy email to clipboard"
-                aria-label="Copy email address"
-              >
-                {copiedEmail ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-700" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-sm font-medium text-foreground mb-2 ml-2 block">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="john@example.com"
+                  className="w-full px-5 py-4 bg-card shadow-inset border-none rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background focus:shadow-inset-deep transition-all duration-300 placeholder:text-muted/60"
+                />
+              </div>
             </div>
 
-            {/* LinkedIn Card */}
-            <a
-              href={personalData.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl neu-inset bg-[#090d14]/75 light:bg-[#dce2ea]/85 border border-slate-800/60 light:border-white/55 hover:border-cyan-500/40 transition-colors group"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="p-2.5 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] text-cyan-400 light:text-cyan-700 shrink-0">
-                  <LinkedinIcon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-400 light:text-slate-500 font-mono">LinkedIn Profile</div>
-                  <div className="text-sm sm:text-base font-semibold text-slate-100 light:text-slate-800 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-colors truncate">
-                    linkedin.com/in/aman-pujara3742
-                  </div>
-                </div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 light:group-hover:text-cyan-700 shrink-0" />
-            </a>
-
-            {/* GitHub Card */}
-            <a
-              href={personalData.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl neu-inset bg-[#090d14]/75 light:bg-[#dce2ea]/85 border border-slate-800/60 light:border-white/55 hover:border-cyan-500/40 transition-colors group"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="p-2.5 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] text-cyan-400 light:text-cyan-700 shrink-0">
-                  <GithubIcon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-400 light:text-slate-500 font-mono">GitHub Profile</div>
-                  <div className="text-sm sm:text-base font-semibold text-slate-100 light:text-slate-800 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-colors truncate">
-                    github.com/{personalData.githubUsername}
-                  </div>
-                </div>
-              </div>
-              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 light:group-hover:text-cyan-700 shrink-0" />
-            </a>
-
-            {/* Location Card */}
-            <div className="flex items-center gap-3.5 p-4 rounded-2xl neu-inset bg-[#090d14]/75 light:bg-[#dce2ea]/85 border border-slate-800/60 light:border-white/55">
-              <div className="p-2.5 rounded-xl neu-btn bg-[#111824] light:bg-[#e8edf3] text-cyan-400 light:text-cyan-700 shrink-0">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs text-slate-400 light:text-slate-500 font-mono">Location</div>
-                <div className="text-sm sm:text-base font-semibold text-slate-100 light:text-slate-800">
-                  {personalData.location}
-                </div>
-              </div>
+            <div className="space-y-2">
+              <label htmlFor="message" className="text-sm font-medium text-foreground mb-2 ml-2 block">
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows={5}
+                required
+                minLength={10}
+                value={formData.message}
+                onChange={handleChange}
+                placeholder="How can I help you?"
+                className="w-full px-5 py-4 bg-card shadow-inset border-none rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background focus:shadow-inset-deep transition-all duration-300 placeholder:text-muted/60"
+              />
             </div>
-          </motion.div>
 
-          {/* Right Column: Neumorphic Message Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="lg:col-span-5 glass-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between"
-          >
-            <form onSubmit={handleSubmit} className="flex flex-col justify-between h-full space-y-5">
-              <div className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-xs sm:text-sm font-semibold text-slate-200 light:text-slate-700 mb-2"
-                    >
-                      Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      name="name"
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="John Doe"
-                      className="w-full px-4 py-3 rounded-xl neu-inset bg-[#090d14]/85 light:bg-[#dce2ea] border border-slate-800/60 light:border-white/55 text-sm text-slate-100 light:text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-xs sm:text-sm font-semibold text-slate-200 light:text-slate-700 mb-2"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="john@example.com"
-                      className="w-full px-4 py-3 rounded-xl neu-inset bg-[#090d14]/85 light:bg-[#dce2ea] border border-slate-800/60 light:border-white/55 text-sm text-slate-100 light:text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-xs sm:text-sm font-semibold text-slate-200 light:text-slate-700 mb-2"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    required
-                    rows={6}
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="How can I help you?"
-                    className="w-full px-4 py-3 rounded-xl neu-inset bg-[#090d14]/85 light:bg-[#dce2ea] border border-slate-800/60 light:border-white/55 text-sm text-slate-100 light:text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors resize-y min-h-[145px]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-bold text-sm neu-cta transition-all transform hover:-translate-y-0.5 cursor-pointer"
-              >
-                {submitted ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Opening Email Client...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>Send Message</span>
-                  </>
-                )}
-              </button>
-            </form>
-          </motion.div>
+            <button
+              type="submit"
+              className={buttonClassName({
+                size: 'lg',
+                className: 'w-full rounded-2xl h-14 md:h-16 md:text-lg',
+              })}
+            >
+              <Send className="w-5 h-5 mr-2" />
+              Send Message
+            </button>
+          </form>
         </div>
       </div>
     </section>
